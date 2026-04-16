@@ -1,0 +1,5 @@
+requests
+pandas
+azure-identity
+azure-storage-file-datalake
+pyodbc

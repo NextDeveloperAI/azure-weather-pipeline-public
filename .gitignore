@@ -1,0 +1,20 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.env
+
+# VS Code
+.vscode/
+.vscode/settings.json
+
+# Azure
+*.azureconfig
+*.publishsettings
+azure_weather_infra/sql_server_connection.py
+
+# macOS
+.DS_Store

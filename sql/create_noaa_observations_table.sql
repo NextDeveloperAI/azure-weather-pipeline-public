@@ -1,0 +1,35 @@
+IF OBJECT_ID(N'dbo.NoaaObservationsCurated', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.NoaaObservationsCurated (
+        Id INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        ObservationId NVARCHAR(300) NOT NULL,
+        ObservationType NVARCHAR(50) NULL,
+        StationId NVARCHAR(50) NULL,
+        StationName NVARCHAR(200) NULL,
+        StationUrl NVARCHAR(300) NULL,
+        ObservationTimestamp DATETIME2(0) NOT NULL,
+        Description NVARCHAR(200) NULL,
+        IconUrl NVARCHAR(300) NULL,
+        RawMessage NVARCHAR(MAX) NULL,
+        Latitude FLOAT NULL,
+        Longitude FLOAT NULL,
+        ElevationM FLOAT NULL,
+        TemperatureC FLOAT NULL,
+        DewpointC FLOAT NULL,
+        WindDirectionDegrees FLOAT NULL,
+        WindSpeedKmh FLOAT NULL,
+        WindGustKmh FLOAT NULL,
+        BarometricPressurePa FLOAT NULL,
+        SeaLevelPressurePa FLOAT NULL,
+        VisibilityM FLOAT NULL,
+        MaxTemperatureLast24HoursC FLOAT NULL,
+        MinTemperatureLast24HoursC FLOAT NULL,
+        PrecipitationLast3HoursMm FLOAT NULL,
+        RelativeHumidityPct FLOAT NULL,
+        WindChillC FLOAT NULL,
+        HeatIndexC FLOAT NULL,
+        CloudLayers NVARCHAR(MAX) NULL,
+        RecordCreatedAtUtc DATETIME2(0) NOT NULL CONSTRAINT DF_dbo_NoaaObservationsCurated_RecordCreatedAtUtc DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT UQ_dbo_NoaaObservationsCurated_ObservationId UNIQUE (ObservationId)
+    );
+END

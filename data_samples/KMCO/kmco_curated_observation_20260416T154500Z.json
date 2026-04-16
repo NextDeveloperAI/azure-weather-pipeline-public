@@ -1,0 +1,31 @@
+[
+  {
+    "observation_id": "https://api.weather.gov/stations/KMCO/observations/2026-04-16T15:45:00+00:00",
+    "observation_type": "Feature",
+    "station_id": "KMCO",
+    "station_name": "Orlando International Airport",
+    "station_url": "https://api.weather.gov/stations/KMCO",
+    "observation_timestamp": "2026-04-16T15:45:00Z",
+    "description": "Clear",
+    "icon_url": "https://api.weather.gov/icons/land/day/skc?size=medium",
+    "raw_message": "",
+    "latitude": 28.43,
+    "longitude": -81.32,
+    "elevation_m": 32,
+    "temperature_c": 25,
+    "dewpoint_c": 13,
+    "wind_direction_degrees": 0,
+    "wind_speed_kmh": 0,
+    "wind_gust_kmh": null,
+    "barometric_pressure_pa": 102268.94,
+    "sea_level_pressure_pa": null,
+    "visibility_m": 16093.44,
+    "max_temperature_last_24_hours_c": null,
+    "min_temperature_last_24_hours_c": null,
+    "precipitation_last_3_hours_mm": null,
+    "relative_humidity_pct": 47.284006665151,
+    "wind_chill_c": null,
+    "heat_index_c": 24.79019350736778,
+    "cloud_layers": "[{\"base\": {\"unitCode\": \"wmoUnit:m\", \"value\": 3810}, \"amount\": \"CLR\"}]"
+  }
+]
