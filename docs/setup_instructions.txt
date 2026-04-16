@@ -1,0 +1,13 @@
+1 - first create resources
+
+./azure_weather_infra/deploy.sh
+
+
+2 - login if needed
+
+az login
+
+3 - run app
+
+python3 main.py
+

@@ -46,9 +46,6 @@ def get_azure_credential():
 
 def get_adls_credential():
     _load_env_files()
-    account_key = os.getenv("ADLS_ACCOUNT_KEY")
-    if account_key:
-        return account_key
     return get_azure_credential()
 
 

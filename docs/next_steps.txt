@@ -1,0 +1,51 @@
+Step 8:
+Validation queries in sql/validation_queries.sql should check:
+row counts
+duplicates
+nulls in required columns
+latest ingestion timestamp
+
+
+Step 9: Wire the scripts together as one pipeline
+Now create one orchestrator entry point. Call it main.py.  The end goal will be to use
+an Azure Function. For now I just want to run it locally for debugging purposes. Wire the scripts together as one pipeline. Same as the azure_noaa_pipeline.py
+The execution flow should be:
+ingest -> transform -> load_sql -> validation/logging
+At first, trigger it manually.
+
+Step 10: Create the Function App locally
+Create a Python Azure Functions project in VS Code and add one function.
+For v1 of the project, make it an HTTP-triggered or manually-run function while you debug. Once stable, convert or add a timer trigger for scheduled batch execution. Azure Functions documentation covers Python app development and timer triggers specifically.
+Why this order matters:
+manual run is easier to debug
+scheduled run comes after you trust the pipeline
+
+Step 11: Deploy to Azure
+Deploy the Function App to Azure from VS Code after the local run works.
+When you deploy, configure:
+app settings
+storage/container names
+SQL connection details
+source URL or parameters
+VS Code integrates with Azure Functions deployment workflows, and Azure-hosted Python apps should use managed identity for Azure resource access where possible.
+My recommendation:
+first deploy with connection strings if needed to get moving
+then refactor to managed identity as an improvement step
+That gives you a good “before and after” story in your README.
+
+Step 12: Add scheduling
+After manual execution works in Azure, add a schedule.
+You have two solid options:
+Azure Function timer trigger
+Azure Data Factory schedule trigger calling the pipeline flow indirectly
+For Project 1, stay with the Function timer trigger unless you specifically want Data Factory exposure. If you do want ADF, Microsoft documents schedule triggers and pipeline scheduling there as well.
+
+Step 13: Add basic observability
+At minimum, log:
+start time
+end time
+source file name
+row counts before and after transform
+rows inserted
+Execution Message: error message if failed, successfull message when successfull
+

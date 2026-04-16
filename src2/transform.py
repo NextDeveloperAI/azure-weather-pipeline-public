@@ -173,6 +173,7 @@ def curate_pending_noaa_observations(output_dir, account_name, directory, raw_fi
 
     for raw_file_path in pending_raw_files:
         raw_payload = read_json_from_adls(account_name, raw_filesystem, raw_file_path)
+        raw_row_count = 1
         curated_df, curated_filename, local_output_path, processed_url = curate_noaa_observation_payload(
             raw_payload=raw_payload,
             source_name=Path(raw_file_path).name,
@@ -195,6 +196,7 @@ def curate_pending_noaa_observations(output_dir, account_name, directory, raw_fi
                 "local_output_path": local_output_path,
                 "processed_url": processed_url,
                 "archive_url": archive_url,
+                "raw_row_count": raw_row_count,
                 "row_count": len(curated_df),
             }
         )

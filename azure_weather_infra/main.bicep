@@ -17,9 +17,6 @@ param sqlAdminPassword string
 @description('SQL database name')
 param sqlDatabaseName string = 'sqldb-weather-dev'
 
-@description('Environment name')
-param environment string = 'dev'
-
 resource storageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' = {
   name: storageAccountName
   location: location
@@ -37,7 +34,6 @@ resource storageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' = {
 
 resource rawContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = {
   name: '${storageAccount.name}/default/raw'
-  dependsOn: [storageAccount]
   properties: {
     publicAccess: 'None'
   }
@@ -45,7 +41,6 @@ resource rawContainer 'Microsoft.Storage/storageAccounts/blobServices/containers
 
 resource processedContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = {
   name: '${storageAccount.name}/default/processed'
-  dependsOn: [storageAccount]
   properties: {
     publicAccess: 'None'
   }
@@ -53,7 +48,6 @@ resource processedContainer 'Microsoft.Storage/storageAccounts/blobServices/cont
 
 resource archiveContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = {
   name: '${storageAccount.name}/default/archive'
-  dependsOn: [storageAccount]
   properties: {
     publicAccess: 'None'
   }
