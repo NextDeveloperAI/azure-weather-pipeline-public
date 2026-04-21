@@ -2,11 +2,22 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+ENV_FILE="${REPO_ROOT}/.env"
+
+if [[ -f "${ENV_FILE}" ]]; then
+    set -a
+    # shellcheck disable=SC1090
+    source "${ENV_FILE}"
+    set +a
+fi
+
 RESOURCE_GROUP="${1:-rg-weather-dev}"
 SUBSCRIPTION_ID="${SUBSCRIPTION_ID:-$(az account show --query id --output tsv)}"
-STORAGE_ACCOUNT_NAME="${STORAGE_ACCOUNT_NAME:-stweatherdev2026}"
-SQL_SERVER_NAME="${SQL_SERVER_NAME:-sqlweatherdev2026}"
-SQL_DATABASE_NAME="${SQL_DATABASE_NAME:-sqldb-weather-dev}"
+STORAGE_ACCOUNT_NAME="${STORAGE_ACCOUNT_NAME:-}"
+SQL_SERVER_NAME="${SQL_SERVER_NAME:-}"
+SQL_DATABASE_NAME="${SQL_DATABASE_NAME:-}"
 DEPLOYMENT_PRINCIPAL_OBJECT_ID="${DEPLOYMENT_PRINCIPAL_OBJECT_ID:-}"
 FORCE_DELETE="${FORCE_DELETE:-false}"
 
@@ -47,6 +58,12 @@ delete_resource_if_present() {
 
 if ! command -v az >/dev/null 2>&1; then
     echo "Azure CLI (az) is required but was not found on PATH."
+    exit 1
+fi
+
+if [[ -z "${STORAGE_ACCOUNT_NAME}" || -z "${SQL_SERVER_NAME}" || -z "${SQL_DATABASE_NAME}" ]]; then
+    echo "Missing required infrastructure names."
+    echo "Set STORAGE_ACCOUNT_NAME, SQL_SERVER_NAME, and SQL_DATABASE_NAME in .env or your environment."
     exit 1
 fi
 

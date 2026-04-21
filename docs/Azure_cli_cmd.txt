@@ -1,9 +1,13 @@
+Load your local environment values first:
+
+source .env
+
 Login with the tenant explicitly:
 
 az logout
 az account clear
-az login --tenant alves1204gmail.onmicrosoft.com --use-device-code
-az account set --subscription 74784723-bc4f-45db-8bc6-01cd47ddf40b
+az login --tenant "$AZURE_TENANT_DOMAIN" --use-device-code
+az account set --subscription "$AZURE_SUBSCRIPTION_ID"
 
 Confirm tenant and identity:
 
@@ -12,33 +16,33 @@ az ad signed-in-user show --query "{upn:userPrincipalName, objectId:id}" -o json
 
 Deploy infrastructure:
 
-./azure_weather_infra/deploy.sh
+./azure_weather_infra/deploy.sh "$RESOURCE_GROUP_NAME"
 
 Create ADLS dated directories with Entra auth:
 
 az storage fs directory create \
   --file-system raw \
-  --name weatherapi/2026/04/20 \
-  --account-name stweatherdev2026 \
+  --name weatherapi/<yyyy>/<mm>/<dd> \
+  --account-name "$STORAGE_ACCOUNT_NAME" \
   --auth-mode login
 
 az storage fs directory create \
   --file-system processed \
-  --name weatherapi/2026/04/20 \
-  --account-name stweatherdev2026 \
+  --name weatherapi/<yyyy>/<mm>/<dd> \
+  --account-name "$STORAGE_ACCOUNT_NAME" \
   --auth-mode login
 
 az storage fs directory create \
   --file-system archive \
-  --name weatherapi/2026/04/20 \
-  --account-name stweatherdev2026 \
+  --name weatherapi/<yyyy>/<mm>/<dd> \
+  --account-name "$STORAGE_ACCOUNT_NAME" \
   --auth-mode login
 
 Optional SQL firewall rule for a specific client IP:
 
 az sql server firewall-rule create \
-  --resource-group rg-weather-dev \
-  --server sqlweatherdev2026 \
+  --resource-group "$RESOURCE_GROUP_NAME" \
+  --server "$SQL_SERVER_NAME" \
   --name AllowMyIP \
   --start-ip-address <your-public-ip> \
   --end-ip-address <your-public-ip>

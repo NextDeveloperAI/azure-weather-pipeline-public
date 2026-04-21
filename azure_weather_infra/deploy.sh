@@ -3,6 +3,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+ENV_FILE="${REPO_ROOT}/.env"
 RESOURCE_GROUP="${1:-rg-weather-dev}"
 LOCATION="${LOCATION:-westus2}"
 TEMPLATE_FILE="${SCRIPT_DIR}/main.bicep"
@@ -23,6 +25,17 @@ if [[ ! -f "${PARAMETERS_FILE}" ]]; then
     echo "Parameters file not found: ${PARAMETERS_FILE}"
     exit 1
 fi
+
+if [[ -f "${ENV_FILE}" ]]; then
+    set -a
+    # shellcheck disable=SC1090
+    source "${ENV_FILE}"
+    set +a
+fi
+
+STORAGE_ACCOUNT_NAME="${STORAGE_ACCOUNT_NAME:-}"
+SQL_SERVER_NAME="${SQL_SERVER_NAME:-}"
+SQL_DATABASE_NAME="${SQL_DATABASE_NAME:-}"
 
 generate_sql_bootstrap_password() {
     printf 'A9!%s' "$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24)"
@@ -63,6 +76,12 @@ if [[ -z "${SQL_ENTRA_ADMIN_LOGIN}" || -z "${SQL_ENTRA_ADMIN_OBJECT_ID}" || -z "
     exit 1
 fi
 
+if [[ -z "${STORAGE_ACCOUNT_NAME}" || -z "${SQL_SERVER_NAME}" || -z "${SQL_DATABASE_NAME}" ]]; then
+    echo "Missing required infrastructure names."
+    echo "Set STORAGE_ACCOUNT_NAME, SQL_SERVER_NAME, and SQL_DATABASE_NAME in .env or your environment."
+    exit 1
+fi
+
 echo "Using existing resource group: ${RESOURCE_GROUP}"
 
 echo "Deploying Azure infrastructure from ${TEMPLATE_FILE}"
@@ -72,6 +91,9 @@ az deployment group create \
     --parameters @"${PARAMETERS_FILE}" \
     --parameters \
         location="${LOCATION}" \
+        storageAccountName="${STORAGE_ACCOUNT_NAME}" \
+        sqlServerName="${SQL_SERVER_NAME}" \
+        sqlDatabaseName="${SQL_DATABASE_NAME}" \
         sqlAdminLogin="${SQL_BOOTSTRAP_ADMIN_LOGIN}" \
         sqlAdminPassword="${SQL_BOOTSTRAP_ADMIN_PASSWORD}" \
         sqlEntraAdminLogin="${SQL_ENTRA_ADMIN_LOGIN}" \

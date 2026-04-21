@@ -4,19 +4,21 @@ This folder contains the Bicep and deployment assets for the Azure NOAA weather 
 
 ## What the deployment creates
 
-- Resource group: `rg-weather-dev`
-- Storage account: `stweatherdev2026`
-- ADLS Gen2 containers:
-  - `raw`
-  - `processed`
-  - `archive`
-- Azure SQL logical server: `sqlweatherdev2026`
-- Azure SQL database: `sqldb-weather-dev`
-- SQL firewall rule: `AllowAzureServices`
+The deployment creates resources named by these `.env` values:
+
+- `RESOURCE_GROUP_NAME`
+- `STORAGE_ACCOUNT_NAME`
+- `SQL_SERVER_NAME`
+- `SQL_DATABASE_NAME`
+
+It also creates:
+
+- ADLS Gen2 containers `raw`, `processed`, and `archive`
+- SQL firewall rule `AllowAzureServices`
 
 ## Authentication model
 
-The project now uses Microsoft Entra ID for Azure SQL and Azure Storage access.
+The project uses Microsoft Entra ID for Azure SQL and Azure Storage access.
 
 - Azure SQL is configured with a Microsoft Entra admin during deployment.
 - Azure SQL is configured for Entra-only authentication.
@@ -29,52 +31,47 @@ Azure still requires a bootstrap SQL admin username and password at server creat
 
 Code cannot self-grant subscription-level deployment rights if the current identity does not already have them.
 
-Before running `deploy.sh`, a subscription administrator must do one of these:
+Before running `deploy.sh`, a subscription administrator must grant either:
 
-- Grant your account `Contributor` or `Owner` on the Azure subscription
-- Or pre-create `rg-weather-dev` and grant your account `Contributor` on that resource group
+- `Contributor` or `Owner` on the Azure subscription
+- Or `Contributor` on the target resource group if it already exists
 
 If the deployment should also create RBAC assignments inside the resource group, the deploying identity also needs one of these:
 
 - `Owner`
 - `User Access Administrator`
 
-### Portal path for the admin
+Use values from `.env` when assigning access:
 
-1. Open Azure portal.
-2. Go to `Subscriptions`.
-3. Open subscription `74784723-bc4f-45db-8bc6-01cd47ddf40b`.
-4. Open `Access control (IAM)`.
-5. Select `Add` -> `Add role assignment`.
-6. Assign:
-   - `Contributor` at subscription scope so you can create the resource group and deploy resources
-   - `User Access Administrator` at subscription or resource-group scope if you want the deployment to create RBAC assignments too
-7. Select your user `nextdeveloperai@alves1204gmail.onmicrosoft.com`.
+- `AZURE_SUBSCRIPTION_ID`
+- `RESOURCE_GROUP_NAME`
+- `SQL_ENTRA_ADMIN_LOGIN`
 
 ## Local deployment
 
-Sign in with the correct tenant:
+Sign in with values from `.env`:
 
 ```bash
 az logout
 az account clear
-az login --tenant alves1204gmail.onmicrosoft.com --use-device-code
-az account set --subscription 74784723-bc4f-45db-8bc6-01cd47ddf40b
+az login --tenant "$AZURE_TENANT_DOMAIN" --use-device-code
+az account set --subscription "$AZURE_SUBSCRIPTION_ID"
 ```
 
 Deploy:
 
 ```bash
-./azure_weather_infra/deploy.sh
+./azure_weather_infra/deploy.sh "$RESOURCE_GROUP_NAME"
 ```
 
 The script automatically:
 
-- uses the signed-in Entra user as the Azure SQL Entra admin
+- reads infrastructure names from `.env`
+- uses the signed-in Entra user as the Azure SQL Entra admin unless you override it
 - assigns the signed-in principal as the default RBAC target
 - creates the storage and SQL resources from `main.bicep`
 
-### Optional environment overrides
+## Optional environment overrides
 
 Use these when you want to deploy for a different admin principal or from a service principal in CI:
 
@@ -92,15 +89,10 @@ File:
 
 - `azure-pipelines.yml`
 
-The pipeline calls `deploy.sh` and expects these variables when it cannot infer a signed-in user:
-
-- `sqlEntraAdminLogin`
-- `sqlEntraAdminObjectId`
-- `sqlEntraAdminTenantId`
-- `deploymentPrincipalObjectId`
+The pipeline expects environment-specific values to come from pipeline variables or variable groups, not from tracked defaults.
 
 ## Notes
 
-- `main.parameters.json` intentionally no longer stores a SQL password.
-- The deployment grants `Storage Blob Data Contributor` on the storage account to the target principal when permissions allow it.
-- The deployment can also grant `Contributor` and `User Access Administrator` on the resource group to the target principal when the deploying identity has the right to create role assignments.
+- `main.parameters.json` intentionally contains placeholders only.
+- `deploy.sh` and `cleanup.sh` read resource names from `.env`.
+- `.env` is gitignored and should remain local-only.

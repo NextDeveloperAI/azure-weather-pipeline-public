@@ -3,9 +3,9 @@ pr: none
 
 variables:
   azureServiceConnection: 'AzureServiceConnection'
-  resourceGroupName: 'rg-weather-dev'
-  location: 'westus2'
-  sqlEntraAdminLogin: 'nextdeveloperai@alves1204gmail.onmicrosoft.com'
+  resourceGroupName: '$(RESOURCE_GROUP_NAME)'
+  location: '$(AZURE_LOCATION)'
+  sqlEntraAdminLogin: '$(SQL_ENTRA_ADMIN_LOGIN)'
   sqlEntraAdminObjectId: ''
   sqlEntraAdminTenantId: ''
   deploymentPrincipalObjectId: ''

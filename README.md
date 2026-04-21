@@ -16,13 +16,13 @@ The project uses Microsoft Entra ID for Azure access.
 - Azure SQL access uses Microsoft Entra access tokens with ODBC Driver 18
 - Local development works best with Azure CLI sign-in
 
-Sign in locally with:
+Sign in locally with values from `.env`:
 
 ```bash
 az logout
 az account clear
-az login --tenant alves1204gmail.onmicrosoft.com --use-device-code
-az account set --subscription 74784723-bc4f-45db-8bc6-01cd47ddf40b
+az login --tenant "$AZURE_TENANT_DOMAIN" --use-device-code
+az account set --subscription "$AZURE_SUBSCRIPTION_ID"
 ```
 
 ## Project structure
@@ -40,17 +40,18 @@ az account set --subscription 74784723-bc4f-45db-8bc6-01cd47ddf40b
 
 Infrastructure deployment lives in `azure_weather_infra/`.
 
-The deployment configures:
+The deployment configures resources named by these `.env` values:
 
-- ADLS Gen2 storage account `stweatherdev2026`
-- Azure SQL logical server `sqlweatherdev2026.database.windows.net`
-- Azure SQL database `sqldb-weather-dev`
-- Microsoft Entra admin for Azure SQL
-- Entra-only authentication for Azure SQL
+- `STORAGE_ACCOUNT_NAME`
+- `SQL_SERVER_NAME`
+- `SQL_DATABASE_NAME`
+- `RESOURCE_GROUP_NAME`
 
 Read `azure_weather_infra/README.md` for the required RBAC bootstrap step in the Azure subscription before deployment.
 
 ## Environment variables
+
+Copy `.env.example` to `.env` and fill in your environment-specific values.
 
 Required for the app:
 
@@ -79,21 +80,22 @@ Install dependencies:
 python -m pip install -r requirements.txt
 ```
 
-Create a `.env` file with values similar to:
+Your `.env` should define values similar to:
 
 ```dotenv
-NOAA_WEATHER_ORLANDO_API_URL=https://api.weather.gov/stations/KMCO/observations/latest
-ADLS_ACCOUNT_NAME=stweatherdev2026
-ADLS_DIRECTORY=weatherapi
-ADLS_FILESYSTEM=raw
-SQL_SERVER=sqlweatherdev2026.database.windows.net
-SQL_DATABASE=sqldb-weather-dev
-SQL_DRIVER=ODBC Driver 18 for SQL Server
-SQL_NOAA_TABLE=dbo.NoaaObservationsCurated
-SQL_PIPELINE_LOG_TABLE=dbo.NoaaPipelineExecutionLog
+AZURE_TENANT_DOMAIN=<your-tenant-domain>
+AZURE_SUBSCRIPTION_ID=<your-subscription-id>
+RESOURCE_GROUP_NAME=<your-resource-group-name>
+STORAGE_ACCOUNT_NAME=<your-storage-account-name>
+SQL_SERVER_NAME=<your-sql-server-name>
+SQL_DATABASE_NAME=<your-sql-database-name>
+ADLS_ACCOUNT_NAME=<your-storage-account-name>
+ADLS_DIRECTORY=<your-adls-directory>
+SQL_SERVER=<your-sql-server-fqdn>
+SQL_DATABASE=<your-sql-database-name>
 ```
 
-Do not set `SQL_USERNAME` or `SQL_PASSWORD`. The app now authenticates to Azure SQL with Microsoft Entra ID.
+Do not commit `.env`.
 
 ## Run
 

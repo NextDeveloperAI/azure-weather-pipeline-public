@@ -3,13 +3,13 @@
   "contentVersion": "1.0.0.0",
   "parameters": {
     "storageAccountName": {
-      "value": "stweatherdev2026"
+      "value": "<set-via-env-STORAGE_ACCOUNT_NAME>"
     },
     "sqlServerName": {
-      "value": "sqlweatherdev2026"
+      "value": "<set-via-env-SQL_SERVER_NAME>"
     },
     "sqlDatabaseName": {
-      "value": "sqldb-weather-dev"
+      "value": "<set-via-env-SQL_DATABASE_NAME>"
     }
   }
 }

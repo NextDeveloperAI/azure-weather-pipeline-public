@@ -15,7 +15,7 @@ param sqlAdminLogin string = 'sqlbootstrapadmin'
 param sqlAdminPassword string
 
 @description('SQL database name')
-param sqlDatabaseName string = 'sqldb-weather-dev'
+param sqlDatabaseName string
 
 @description('User principal name of the Microsoft Entra admin for the SQL server.')
 param sqlEntraAdminLogin string

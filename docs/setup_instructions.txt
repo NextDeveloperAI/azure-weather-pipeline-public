@@ -1,35 +1,36 @@
-1. Sign in to Azure with the correct tenant
+1. Copy `.env.example` to `.env` and fill in your real values
+
+2. Sign in to Azure with values from `.env`
 
 az logout
 az account clear
-az login --tenant alves1204gmail.onmicrosoft.com --use-device-code
-az account set --subscription 74784723-bc4f-45db-8bc6-01cd47ddf40b
+az login --tenant "$AZURE_TENANT_DOMAIN" --use-device-code
+az account set --subscription "$AZURE_SUBSCRIPTION_ID"
 
-2. Verify who you are signed in as
+3. Verify who you are signed in as
 
 az ad signed-in-user show --query "{upn:userPrincipalName, objectId:id}" -o json
 az account show --query "{subscription:id, tenant:tenantId}" -o json
 
-3. Make sure a subscription admin granted you deployment rights
+4. Make sure a subscription admin granted you deployment rights
 
 Required minimum:
-- Contributor on the subscription, or Contributor on a pre-created rg-weather-dev resource group
+- Contributor on the subscription, or Contributor on a pre-created resource group
 
 Needed if the deployment should also create RBAC assignments:
 - User Access Administrator or Owner
 
-4. Deploy infrastructure
+5. Deploy infrastructure
 
-cd azure-weather-pipeline
-./azure_weather_infra/deploy.sh
+./azure_weather_infra/deploy.sh "$RESOURCE_GROUP_NAME"
 
-5. Run the app
+6. Run the app
 
 python3 main.py
 
-6. The app now uses Entra ID for Azure SQL
+7. The app uses Entra ID for Azure SQL
 
-Required .env values:
+Required `.env` values:
 - ADLS_ACCOUNT_NAME
 - ADLS_DIRECTORY
 - SQL_SERVER
@@ -39,5 +40,3 @@ Optional:
 - SQL_DRIVER
 - SQL_NOAA_TABLE
 - SQL_PIPELINE_LOG_TABLE
-
-Do not set SQL_USERNAME or SQL_PASSWORD.
