@@ -8,12 +8,6 @@
     "sqlServerName": {
       "value": "sqlweatherdev2026"
     },
-    "sqlAdminLogin": {
-      "value": "sqladminuser"
-    },
-    "sqlAdminPassword": {
-      "value": "Tesla_Coffee_123!"
-    },
     "sqlDatabaseName": {
       "value": "sqldb-weather-dev"
     }

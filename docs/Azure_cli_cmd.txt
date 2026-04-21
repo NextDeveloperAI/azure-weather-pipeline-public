@@ -1,51 +1,44 @@
-1. go to terminal
-2. type BASH
-3. az login
+Login with the tenant explicitly:
 
- use this commands
-az account list --output table
-az account set --subscription "YOUR-SUBSCRIPTION-ID"
+az logout
+az account clear
+az login --tenant alves1204gmail.onmicrosoft.com --use-device-code
+az account set --subscription 74784723-bc4f-45db-8bc6-01cd47ddf40b
 
-az --version
-az upgrade
+Confirm tenant and identity:
 
-az account show.  --> Shows my account
+az account show --output table
+az ad signed-in-user show --query "{upn:userPrincipalName, objectId:id}" -o json
 
+Deploy infrastructure:
 
---> Creates resources
-az group create \
-  --name rg-weather-dev \
-  --location eastus
+./azure_weather_infra/deploy.sh
 
+Create ADLS dated directories with Entra auth:
 
---> Deploy resources
-  az deployment group create \
-  --resource-group rg-weather-dev \
-  --template-file main.bicep \
-  --parameters @main.parameters.json
-
---> create
-  az storage fs directory create \
+az storage fs directory create \
   --file-system raw \
-  --name weatherapi/2026/04/14 \
-  --account-name stweatherdev001 \
+  --name weatherapi/2026/04/20 \
+  --account-name stweatherdev2026 \
   --auth-mode login
 
 az storage fs directory create \
   --file-system processed \
-  --name weatherapi/2026/04/14 \
-  --account-name stweatherdev001 \
+  --name weatherapi/2026/04/20 \
+  --account-name stweatherdev2026 \
   --auth-mode login
 
 az storage fs directory create \
   --file-system archive \
-  --name weatherapi/2026/04/14 \
-  --account-name stweatherdev001 \
+  --name weatherapi/2026/04/20 \
+  --account-name stweatherdev2026 \
   --auth-mode login
 
-  az sql server firewall-rule create \
+Optional SQL firewall rule for a specific client IP:
+
+az sql server firewall-rule create \
   --resource-group rg-weather-dev \
   --server sqlweatherdev2026 \
   --name AllowMyIP \
-  --start-ip-address 193.36.224.150 \
-  --end-ip-address 193.36.224.150
+  --start-ip-address <your-public-ip> \
+  --end-ip-address <your-public-ip>

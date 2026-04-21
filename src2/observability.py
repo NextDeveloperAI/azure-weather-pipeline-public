@@ -59,8 +59,6 @@ def insert_pipeline_execution_log(cursor, table_name, entry):
 def write_pipeline_execution_logs(
     sql_server,
     sql_database,
-    sql_username,
-    sql_password,
     sql_driver,
     table_name,
     entries,
@@ -68,7 +66,7 @@ def write_pipeline_execution_logs(
     if not entries:
         return
 
-    conn = connect_to_sql(sql_server, sql_database, sql_username, sql_password, sql_driver)
+    conn = connect_to_sql(sql_server, sql_database, sql_driver)
     cursor = conn.cursor()
     ensure_pipeline_execution_log_table(cursor, table_name)
 

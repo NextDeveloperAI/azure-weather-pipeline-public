@@ -95,8 +95,6 @@ def run_transform(output_dir, adls_account, adls_directory):
 def run_load_sql(adls_account, adls_directory):
     sql_server = get_env("SQL_SERVER", required=True)
     sql_database = get_env("SQL_DATABASE", required=True)
-    sql_username = get_env("SQL_USERNAME", required=True)
-    sql_password = get_env("SQL_PASSWORD", required=True)
     sql_driver = get_env("SQL_DRIVER", "ODBC Driver 18 for SQL Server")
     sql_table = get_env("SQL_NOAA_TABLE", "dbo.NoaaObservationsCurated")
 
@@ -105,8 +103,6 @@ def run_load_sql(adls_account, adls_directory):
         directory=adls_directory,
         sql_server=sql_server,
         sql_database=sql_database,
-        sql_username=sql_username,
-        sql_password=sql_password,
         sql_driver=sql_driver,
         table_name=sql_table,
         filesystem="processed",
@@ -155,8 +151,6 @@ def get_sql_logging_settings():
     return {
         "sql_server": get_env("SQL_SERVER", required=True),
         "sql_database": get_env("SQL_DATABASE", required=True),
-        "sql_username": get_env("SQL_USERNAME", required=True),
-        "sql_password": get_env("SQL_PASSWORD", required=True),
         "sql_driver": get_env("SQL_DRIVER", "ODBC Driver 18 for SQL Server"),
         "table_name": get_env("SQL_PIPELINE_LOG_TABLE", "dbo.NoaaPipelineExecutionLog"),
     }
@@ -183,8 +177,6 @@ def persist_execution_logs(action_name, start_time, end_time, entries, execution
     write_pipeline_execution_logs(
         sql_server=sql_logging_settings["sql_server"],
         sql_database=sql_logging_settings["sql_database"],
-        sql_username=sql_logging_settings["sql_username"],
-        sql_password=sql_logging_settings["sql_password"],
         sql_driver=sql_logging_settings["sql_driver"],
         table_name=sql_logging_settings["table_name"],
         entries=normalized_entries,

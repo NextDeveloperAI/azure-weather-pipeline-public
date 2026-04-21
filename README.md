@@ -1,87 +1,110 @@
 # Azure NOAA Weather Pipeline
 
-This repository contains a Python app that:
+This repository contains a Python pipeline that:
 
-- Pulls the latest NOAA weather observation for station `KMCO`
-- Uses `https://api.weather.gov/stations/KMCO/observations/latest`
+- pulls the latest NOAA weather observation for station `KMCO`
+- stores raw JSON payloads in Azure Data Lake Storage Gen2
+- transforms raw weather data into curated rows
+- loads curated rows into Azure SQL Database
+- logs pipeline execution details into Azure SQL
 
-- Stores raw JSON payloads in Azure Data Lake Storage Gen2 (ADLS)
+## Authentication
 
-- Transforms raw weather data into curated NOAA observation rows
+The project uses Microsoft Entra ID for Azure access.
 
-- Loads curated rows into Azure SQL Database for reporting
+- Azure Storage access uses Azure SDK credentials from `DefaultAzureCredential`
+- Azure SQL access uses Microsoft Entra access tokens with ODBC Driver 18
+- Local development works best with Azure CLI sign-in
 
-## What this app does
+Sign in locally with:
 
-- Calls the NOAA latest-observation endpoint for Orlando International Airport (`KMCO`)
-- Writes raw JSON files into ADLS under a configurable dated directory
-- Flattens the NOAA payload into curated observation records
-- Inserts new curated rows into an Azure SQL table
+```bash
+az logout
+az account clear
+az login --tenant alves1204gmail.onmicrosoft.com --use-device-code
+az account set --subscription 74784723-bc4f-45db-8bc6-01cd47ddf40b
+```
 
 ## Project structure
 
-- `src2/config.py` — environment and Azure credential helpers
-- `src2/ingest.py` — NOAA ingestion and ADLS raw JSON upload
-- `src2/transform.py` — raw NOAA payload transformation into curated rows
-- `src2/load_sql.py` — Azure SQL connection, table creation, and insert logic
-- `azure_noaa_pipeline.py` — interactive entrypoint for ingest, transform, and SQL load
-- `sql/create_noaa_observations_table.sql` — SQL definition for the NOAA table
-- `data_samples/` — sample input/output JSON files for testing
-- `docs/` — documentation and architecture notes
+- `src2/config.py` - environment loading and Azure credential helpers
+- `src2/ingest.py` - NOAA ingestion and ADLS raw JSON upload
+- `src2/transform.py` - raw NOAA payload transformation into curated rows
+- `src2/load_sql.py` - Azure SQL token-based connection, table creation, and inserts
+- `src2/observability.py` - Azure SQL execution log writes
+- `azure_noaa_pipeline.py` - interactive entrypoint for ingest, transform, and SQL load
+- `main.py` - end-to-end local orchestration entrypoint
+- `azure_weather_infra/` - Bicep, deployment script, and Azure DevOps pipeline
 
 ## Infrastructure
 
-The Azure infrastructure has been deployed using Bicep templates in the `azure_weather_infra/` directory:
+Infrastructure deployment lives in `azure_weather_infra/`.
 
-- **Storage Account**: `stweatherdev2026` (ADLS Gen2 enabled)
-  - Containers: `raw`, `processed`, `archive`
-  - **Directory Structure**: `weatherapi/2026/04/14` (created for today's date)
-- **SQL Server**: `sqlweatherdev2026.database.windows.net`
-  - **Database**: `sqldb-weather-dev`
-  - **Admin**: `sqladminuser` / `Tesla_Coffee_123!`
+The deployment configures:
 
-## Directory Creation Commands
+- ADLS Gen2 storage account `stweatherdev2026`
+- Azure SQL logical server `sqlweatherdev2026.database.windows.net`
+- Azure SQL database `sqldb-weather-dev`
+- Microsoft Entra admin for Azure SQL
+- Entra-only authentication for Azure SQL
 
-To create dated directories in ADLS (using storage account key):
+Read `azure_weather_infra/README.md` for the required RBAC bootstrap step in the Azure subscription before deployment.
 
-```bash
-# Get storage account key
-KEY=$(az storage account keys list --account-name stweatherdev2026 --query "[0].value" -o tsv)
+## Environment variables
 
-# Create directories for today's date
-az storage fs directory create --file-system raw --name weatherapi/2026/04/14 --account-name stweatherdev2026 --account-key "$KEY"
-az storage fs directory create --file-system processed --name weatherapi/2026/04/14 --account-name stweatherdev2026 --account-key "$KEY"
-az storage fs directory create --file-system archive --name weatherapi/2026/04/14 --account-name stweatherdev2026 --account-key "$KEY"
-```
+Required for the app:
+
+- `ADLS_ACCOUNT_NAME`
+- `ADLS_DIRECTORY`
+- `SQL_SERVER`
+- `SQL_DATABASE`
+
+Optional:
+
+- `ADLS_FILESYSTEM`
+- `SQL_DRIVER`
+- `SQL_NOAA_TABLE`
+- `SQL_PIPELINE_LOG_TABLE`
+- `AZURE_CLIENT_ID`
+- `AZURE_CLIENT_SECRET`
+- `AZURE_TENANT_ID`
+
+When `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, and `AZURE_TENANT_ID` are not set, the app falls back to `DefaultAzureCredential`, which works with your Azure CLI sign-in during local development.
 
 ## Setup
 
-1. Make sure the repo has a `.env` file with the required settings.
-
-2. Install Python dependencies:
+Install dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
+Create a `.env` file with values similar to:
+
+```dotenv
+NOAA_WEATHER_ORLANDO_API_URL=https://api.weather.gov/stations/KMCO/observations/latest
+ADLS_ACCOUNT_NAME=stweatherdev2026
+ADLS_DIRECTORY=weatherapi
+ADLS_FILESYSTEM=raw
+SQL_SERVER=sqlweatherdev2026.database.windows.net
+SQL_DATABASE=sqldb-weather-dev
+SQL_DRIVER=ODBC Driver 18 for SQL Server
+SQL_NOAA_TABLE=dbo.NoaaObservationsCurated
+SQL_PIPELINE_LOG_TABLE=dbo.NoaaPipelineExecutionLog
+```
+
+Do not set `SQL_USERNAME` or `SQL_PASSWORD`. The app now authenticates to Azure SQL with Microsoft Entra ID.
+
 ## Run
+
+Interactive pipeline:
 
 ```bash
 python azure_noaa_pipeline.py
 ```
 
-The app prompts for one of these actions:
+End-to-end local orchestration:
 
-- `1` ingest the latest NOAA observation
-- `2` transform pending raw ADLS files into curated output
-- `3` load processed NOAA files into Azure SQL
-
-## Notes
-
-- The app supports Azure authentication using environment-based credentials via `azure-identity`.
-- Raw JSON is persisted to ADLS and the transformed summary is loaded into Azure SQL.
-- `.gitignore` already excludes `__pycache__`, `.env`, and common local artifacts.
-
-## Git Ignore
-
-The repo now includes a `.gitignore` file configured for Python, VS Code, and Azure local settings.
+```bash
+python main.py
+```

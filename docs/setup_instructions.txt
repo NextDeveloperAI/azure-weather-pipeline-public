@@ -1,13 +1,43 @@
-1 - first create resources
+1. Sign in to Azure with the correct tenant
 
+az logout
+az account clear
+az login --tenant alves1204gmail.onmicrosoft.com --use-device-code
+az account set --subscription 74784723-bc4f-45db-8bc6-01cd47ddf40b
+
+2. Verify who you are signed in as
+
+az ad signed-in-user show --query "{upn:userPrincipalName, objectId:id}" -o json
+az account show --query "{subscription:id, tenant:tenantId}" -o json
+
+3. Make sure a subscription admin granted you deployment rights
+
+Required minimum:
+- Contributor on the subscription, or Contributor on a pre-created rg-weather-dev resource group
+
+Needed if the deployment should also create RBAC assignments:
+- User Access Administrator or Owner
+
+4. Deploy infrastructure
+
+cd azure-weather-pipeline
 ./azure_weather_infra/deploy.sh
 
-
-2 - login if needed
-
-az login
-
-3 - run app
+5. Run the app
 
 python3 main.py
 
+6. The app now uses Entra ID for Azure SQL
+
+Required .env values:
+- ADLS_ACCOUNT_NAME
+- ADLS_DIRECTORY
+- SQL_SERVER
+- SQL_DATABASE
+
+Optional:
+- SQL_DRIVER
+- SQL_NOAA_TABLE
+- SQL_PIPELINE_LOG_TABLE
+
+Do not set SQL_USERNAME or SQL_PASSWORD.

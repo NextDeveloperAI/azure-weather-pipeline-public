@@ -1,8 +1,21 @@
+import struct
+
+from src2.config import get_azure_credential
 from src2.ingest import list_adls_files, read_json_from_adls
 
 
-def connect_to_sql(server, database, username, password, driver):
-    if not all([server, database, username, password, driver]):
+SQL_ACCESS_TOKEN_SCOPE = "https://database.windows.net/.default"
+SQL_COPT_SS_ACCESS_TOKEN = 1256
+
+
+def _build_sql_access_token():
+    token = get_azure_credential().get_token(SQL_ACCESS_TOKEN_SCOPE).token
+    encoded_token = token.encode("utf-16-le")
+    return struct.pack(f"<I{len(encoded_token)}s", len(encoded_token), encoded_token)
+
+
+def connect_to_sql(server, database, driver):
+    if not all([server, database, driver]):
         raise ValueError("SQL connection settings are incomplete.")
 
     import pyodbc
@@ -11,11 +24,14 @@ def connect_to_sql(server, database, username, password, driver):
         f"DRIVER={{{driver}}};"
         f"SERVER={server};"
         f"DATABASE={database};"
-        f"UID={username};"
-        f"PWD={password};"
-        "Encrypt=yes;TrustServerCertificate=no;"
+        "Encrypt=yes;"
+        "TrustServerCertificate=no;"
     )
-    return pyodbc.connect(conn_str, autocommit=False)
+    return pyodbc.connect(
+        conn_str,
+        attrs_before={SQL_COPT_SS_ACCESS_TOKEN: _build_sql_access_token()},
+        autocommit=False,
+    )
 
 
 CREATE_TABLE_SQL = """
@@ -158,14 +174,12 @@ def load_processed_files_to_sql(
     directory,
     sql_server,
     sql_database,
-    sql_username,
-    sql_password,
     sql_driver,
     table_name,
     filesystem="processed",
 ):
     processed_files = list_processed_files(account_name, directory, filesystem=filesystem)
-    conn = connect_to_sql(sql_server, sql_database, sql_username, sql_password, sql_driver)
+    conn = connect_to_sql(sql_server, sql_database, sql_driver)
     cursor = conn.cursor()
     ensure_noaa_sql_table(cursor, table_name)
 

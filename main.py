@@ -65,12 +65,10 @@ def run_step(action_name, action_callable):
 def run_validation_step():
     sql_server = get_env("SQL_SERVER", required=True)
     sql_database = get_env("SQL_DATABASE", required=True)
-    sql_username = get_env("SQL_USERNAME", required=True)
-    sql_password = get_env("SQL_PASSWORD", required=True)
     sql_driver = get_env("SQL_DRIVER", "ODBC Driver 18 for SQL Server")
     sql_table = get_env("SQL_NOAA_TABLE", "dbo.NoaaObservationsCurated")
 
-    conn = connect_to_sql(sql_server, sql_database, sql_username, sql_password, sql_driver)
+    conn = connect_to_sql(sql_server, sql_database, sql_driver)
     cursor = conn.cursor()
     metrics = run_validation_checks(cursor, sql_table)
     conn.close()
